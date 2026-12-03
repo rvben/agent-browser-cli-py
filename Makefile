@@ -188,3 +188,7 @@ check-deps:
 	@$(UPD_TOKEN) upd --dry-run --lang $(UPD_LANGS) $(UPD_PATHS)
 
 .PHONY: version check-upstream update-version clean download-binary download-assets wheel wheels check-wheels rehearse-release sdist fmt lock-check lint test publish-test publish-prod verify verify-e2e update-deps check-deps
+
+.PHONY: prepare-dependency-ci
+prepare-dependency-ci:
+	pipx install --force uv==0.12.5

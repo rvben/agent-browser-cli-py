@@ -1,0 +1,24 @@
+name: Dependency security remediation
+
+on:
+  schedule:
+    - cron: "33 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+jobs:
+  remediate:
+    uses: rvben/upd/.github/workflows/dependency-remediation.yml@b52729696fb652040b2fa73f81bcb06f1bcf7ca0 # v0.18.8
+    with:
+      langs: python
+      paths: pyproject.toml
+      allowed-paths: pyproject.toml uv.lock
+      publish: true
+      prepare-command: make prepare-dependency-ci
+      validation-command: make lock-check lint test
+      auto-merge: true
+      merge-method: squash
