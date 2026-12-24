@@ -55,7 +55,7 @@ dev = [
     # and blocked publishing. Leaving the floor behind the lock buys nothing,
     # since it only widens the set of rule sets an install without the lock
     # could land on.
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 
 [tool.ruff]
