@@ -144,10 +144,10 @@ test:
 # are not reproducible, so the new bytes collide with whatever the first attempt
 # already uploaded and PyPI hard-fails the filename, aborting the rest.
 publish-test:
-	uv run --with twine --no-project -- twine upload --skip-existing --repository testpypi dist/*
+	uv run --with twine==7.0.0 --no-project -- twine upload --skip-existing --repository testpypi dist/*
 
 publish-prod:
-	uv run --with twine --no-project -- twine upload --skip-existing --repository pypi dist/*
+	uv run --with twine==7.0.0 --no-project -- twine upload --skip-existing --repository pypi dist/*
 
 verify:
 	@temporary=$$(mktemp -d); \
