@@ -32,20 +32,7 @@ jobs:
       - name: Install and verify the host wheel
         if: ${{ !matrix.alpine }}
         shell: bash
-        run: |
-          python -m venv .wheel-verify
-          if [ -d .wheel-verify/Scripts ]; then
-            export PATH="$PWD/.wheel-verify/Scripts:$PATH"
-          else
-            export PATH="$PWD/.wheel-verify/bin:$PATH"
-          fi
-          python -m pip install --no-index --find-links dist agent-browser-cli
-          python scripts/verify_install.py
+        run: make verify-wheel
       - name: Install and verify the musl wheel
         if: matrix.alpine
-        shell: bash
-        run: |
-          docker run --rm -v "$PWD:/work:ro" python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 sh -ec '
-            pip install --no-index --find-links /work/dist agent-browser-cli
-            python /work/scripts/verify_install.py
-          '
+        run: make verify-wheel-musl

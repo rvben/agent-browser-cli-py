@@ -156,6 +156,26 @@ verify:
 	uv pip install --python "$$temporary/venv/bin/python" --no-index --find-links dist "agent-browser-cli==$(PACKAGE_VERSION)" && \
 	PATH="$$temporary/venv/bin:$$PATH" "$$temporary/venv/bin/python" scripts/verify_install.py
 
+# Install the wheel for this host from dist/ into a fresh venv made by the
+# runner's own Python, without uv, the way a user's pip would, and check it.
+# Windows venvs keep their executables in Scripts/ rather than bin/.
+verify-wheel:
+	python -m venv --clear .wheel-verify
+	@if [ -d .wheel-verify/Scripts ]; then \
+		export PATH="$$PWD/.wheel-verify/Scripts:$$PATH"; \
+	else \
+		export PATH="$$PWD/.wheel-verify/bin:$$PATH"; \
+	fi; \
+	python -m pip install --no-index --find-links dist agent-browser-cli && \
+	python scripts/verify_install.py
+
+# The same check against a musl libc, inside a pinned Alpine image.
+verify-wheel-musl:
+	docker run --rm -v "$$PWD:/work:ro" python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 sh -ec '\
+		pip install --no-index --find-links /work/dist agent-browser-cli; \
+		python /work/scripts/verify_install.py \
+	'
+
 # End-to-end verification (used in CI, requires linux x86_64 wheel)
 verify-e2e:
 	pip install dist/agent_browser_cli-*-manylinux_2_28_x86_64.whl
@@ -187,7 +207,7 @@ update-deps:
 check-deps:
 	@$(UPD_TOKEN) upd --dry-run --lang $(UPD_LANGS) $(UPD_PATHS)
 
-.PHONY: version check-upstream update-version clean download-binary download-assets wheel wheels check-wheels rehearse-release sdist fmt lock-check lint test publish-test publish-prod verify verify-e2e update-deps check-deps
+.PHONY: version check-upstream update-version clean download-binary download-assets wheel wheels check-wheels rehearse-release sdist fmt lock-check lint test publish-test publish-prod verify verify-wheel verify-wheel-musl verify-e2e update-deps check-deps
 
 .PHONY: prepare-dependency-ci
 prepare-dependency-ci:
